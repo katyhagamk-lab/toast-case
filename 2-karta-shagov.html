@@ -1,0 +1,154 @@
+<!doctype html>
+<html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Карта шагов — тосты</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --ink:#14171d; --body:#353a45; --mute:#6b7280; --faint:#9aa1ad; --line:#e2e5ea; --panel:#f4f5f7; --paper:#fff; --bg:#eceef2;
+  --va:#1f9d63; --va2:#e2f3ea; --sva:#3b6fd8; --sva2:#e5ecfb; --nva:#e0702a; --nva2:#fcebdc; --free:#c9ced6;
+  --acc:#1e3a8a; --acc2:#e8edf9; --warn:#b45309;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{background:var(--bg);color:var(--body);font:15px/1.5 'Onest','Helvetica Neue',Arial,sans-serif;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+body{min-height:100vh}
+a{color:var(--acc)}
+.top{position:sticky;top:0;z-index:20;background:rgba(255,255,255,.94);backdrop-filter:blur(6px);border-bottom:1px solid var(--line)}
+.top .in{max-width:1320px;margin:0 auto;padding:10px 24px;display:flex;align-items:center;gap:22px;flex-wrap:wrap}
+.brand{font-weight:700;color:var(--ink);font-size:14px;line-height:1.2}
+.brand span{display:block;font-weight:400;color:var(--mute);font-size:12px}
+.tabs{display:flex;gap:4px;flex-wrap:wrap}
+.tabs a{text-decoration:none;color:var(--body);font-size:14px;padding:6px 12px;border-radius:8px}
+.tabs a:hover{background:var(--panel)}
+.tabs a.on{background:var(--ink);color:#fff}
+.tabs a:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+.wrap{max-width:1320px;margin:0 auto;padding:28px 24px 64px}
+.sheet{background:var(--paper);border-radius:14px;padding:32px 36px;box-shadow:0 1px 2px rgba(20,23,29,.06);margin-bottom:22px}
+h1{font-size:34px;line-height:1.12;color:var(--ink);letter-spacing:-.015em;font-weight:700;max-width:900px}
+h2{font-size:22px;color:var(--ink);letter-spacing:-.01em;margin-bottom:6px;font-weight:700}
+h2 .n{display:inline-grid;place-items:center;width:30px;height:30px;border-radius:50%;background:var(--ink);color:#fff;font-size:14px;margin-right:10px;vertical-align:3px}
+h3{font-size:16px;color:var(--ink);margin:18px 0 8px;font-weight:600}
+p{margin:0 0 10px;max-width:78ch}
+.lead{font-size:17px;color:var(--body);max-width:72ch;margin-top:12px}
+.sub{color:var(--mute);font-size:14px}
+.note{font-size:12.5px;color:var(--mute);margin-top:8px;max-width:100ch}
+.num{font-variant-numeric:tabular-nums}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th{text-align:left;font-weight:600;color:var(--ink);background:var(--panel);padding:8px 10px;border-bottom:1px solid var(--line);font-size:13px;vertical-align:bottom}
+td{padding:8px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+td.r,th.r{text-align:right}
+tr.tot td{font-weight:700;color:var(--ink);background:#fafbfc}
+.tag{display:inline-block;font-size:12px;font-weight:700;padding:1px 8px;border-radius:20px;white-space:nowrap;letter-spacing:.02em}
+.tag.VA{background:var(--va2);color:#11704a}
+.tag.SVA{background:var(--sva2);color:#2552b0}
+.tag.NVA{background:var(--nva2);color:#a24a14}
+.tag.FREE{background:#eef0f3;color:#5b6270}
+.w{display:inline-block;font-size:12px;color:var(--body);background:var(--panel);border-radius:6px;padding:1px 7px;margin:1px 3px 1px 0;white-space:nowrap}
+.legend{display:flex;gap:16px;flex-wrap:wrap;font-size:13px;color:var(--body);margin:10px 0}
+.legend i{display:inline-block;width:12px;height:12px;border-radius:3px;vertical-align:-1px;margin-right:6px}
+.kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-top:22px}
+.kpi{border:1px solid var(--line);border-radius:12px;padding:14px 16px}
+.kpi .k{font-size:13px;color:var(--mute)}
+.kpi .v{font-size:22px;font-weight:700;color:var(--ink);margin-top:4px;font-variant-numeric:tabular-nums;white-space:nowrap}
+.kpi .v s{color:var(--faint);text-decoration:none;font-weight:500}
+.kpi .d{font-size:13px;color:#11704a;margin-top:2px;font-weight:600}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:22px}
+.box{background:var(--panel);border-radius:12px;padding:16px 18px}
+.thumb{width:150px;border-radius:6px;display:block}
+.svgbox{overflow-x:auto;border:1px solid var(--line);border-radius:12px;background:#fff}
+.svgbox svg{display:block;width:100%;height:auto;min-width:880px}
+#tip{position:fixed;z-index:50;pointer-events:none;background:var(--ink);color:#fff;font-size:13px;line-height:1.35;padding:8px 10px;border-radius:8px;max-width:300px;opacity:0;transition:opacity .08s}
+#tip b{display:block;font-size:13px}
+[data-tip]{cursor:default}
+.foot{font-size:12.5px;color:var(--mute);margin-top:6px}
+@media (max-width:900px){.kpis{grid-template-columns:1fr 1fr}.grid2{grid-template-columns:1fr}.sheet{padding:22px 18px}h1{font-size:26px}}
+.grid2{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.grid2>*{min-width:0}
+@media (max-width:700px){
+ .wrap{padding:12px 10px 40px}.sheet{padding:18px 14px;border-radius:10px}
+ .top{position:static}.top .in{padding:8px 12px;gap:8px}.tabs a{padding:5px 8px;font-size:13px}
+ h1{font-size:23px}h2{font-size:19px}.lead{font-size:15.5px}
+ .grid2{grid-template-columns:minmax(0,1fr)}.kpis{grid-template-columns:1fr}
+ table{display:block;overflow-x:auto;-webkit-overflow-scrolling:touch}
+ .thumb{width:96px}.svgbox svg{min-width:760px}
+ .sheet:has(.lanes){overflow-x:auto}.lanes{min-width:760px}
+ .syms{grid-template-columns:1fr!important}.req a{font-size:14px}
+ .hero-row{grid-template-columns:1fr}
+}
+@media print{
+  html{background:#fff;font-size:12px}
+  .top{display:none}
+  .wrap{padding:0;max-width:none}
+  .sheet{box-shadow:none;border-radius:0;padding:0 0 10mm;margin:0;break-inside:auto}
+  .pb{break-before:page}
+  .svgbox{border:none;overflow:visible}
+  .svgbox svg{width:100%;height:auto}
+}
+
+@page{size:A4 portrait;margin:10mm}
+
+.lanes{position:relative;display:grid;grid-template-columns:64px 1fr 1fr 1fr 220px;column-gap:14px;row-gap:8px;margin-top:16px}
+.lh{position:sticky;top:58px;z-index:3;background:#fff;font-weight:700;color:var(--ink);font-size:13px;padding:8px 0;border-bottom:2px solid var(--ink);grid-row:1}
+.stg{grid-column:1/-1;font-size:12.5px;font-weight:700;color:var(--acc);padding:10px 0 0;border-top:1px solid var(--line)}
+.stg span{position:relative;z-index:2;background:#fff;padding-right:8px}
+.t{grid-column:1;font-size:12.5px;color:var(--ink);font-weight:600;padding-top:6px}.t span{color:var(--mute);font-weight:400}
+.st{position:relative;z-index:2;background:#fff;border:1.5px solid;border-radius:10px;padding:7px 10px 8px;font-size:13.5px}
+.st.VA{border-color:var(--va);background:var(--va2)}.st.SVA{border-color:var(--sva);background:#f6f9ff}.st.NVA{border-color:var(--nva);background:#fff8f2}
+.st .h b{display:inline-grid;place-items:center;min-width:20px;height:20px;border-radius:10px;background:var(--ink);color:#fff;font-size:11px;margin-right:6px;padding:0 5px}
+.st .h{color:var(--ink);font-weight:600;line-height:1.3}
+.st .meta{margin-top:5px;display:flex;flex-wrap:wrap;gap:3px;align-items:center}.st .loc{font-size:11.5px;color:var(--mute);margin-left:auto}
+.st .dur{height:4px;background:rgba(20,23,29,.07);border-radius:2px;margin-top:6px;overflow:hidden}.st .dur i{display:block;height:100%;background:currentColor;opacity:.55}
+.st.VA .dur i{background:var(--va)}.st.SVA .dur i{background:var(--sva)}.st.NVA .dur i{background:var(--nva)}
+.toaster{position:relative;z-index:2;border-radius:12px;padding:12px;color:#fff;font-size:13px;display:flex;flex-direction:column;gap:6px;
+ background:repeating-linear-gradient(45deg,#1f9d63 0 6px,#2fae73 6px 12px)}
+.toaster b{font-size:15px}.toaster .dec{margin-top:auto;margin-bottom:auto;background:#fff;color:var(--ink);border-radius:8px;padding:8px 10px;font-weight:700;text-align:center;
+ clip-path:polygon(50% 0,100% 50%,50% 100%,0 50%);padding:26px 18px}
+.toaster .dec small{display:block;font-weight:400;font-size:11px;color:var(--mute)}
+.toaster .pop{font-weight:600}
+svg.links{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:1;overflow:visible}
+ol.tgt{padding-left:22px;display:grid;gap:6px;margin-top:10px}
+@media (max-width:900px){.lanes{grid-template-columns:52px 1fr 1fr 1fr 120px;column-gap:6px}.st{font-size:12px}}
+@media print{.lh{position:static}}
+</style></head>
+<body>
+<header class="top"><div class="in"><div class="brand">Кейс «Тосты»<span>Операционный менеджмент · семинар 2, КПСЦ</span></div><nav class="tabs"><a href="index.html" class="">Решение кейса</a><a href="1-kpsc.html" class="">КПСЦ</a><a href="2-karta-shagov.html" class="on">Карта шагов</a><a href="3-spagetti.html" class="">Спагетти</a><a href="4-hronometrazh.html" class="">Хронометраж</a></nav></div></header>
+<main class="wrap">
+<section class="sheet">
+<div class="sub">Вариант 2 · кросс-функциональная карта процесса по дорожкам</div>
+<h1 style="margin-top:8px;font-size:28px">Карта процесса по шагам: все 28 действий повара</h1>
+<p class="lead">Дорожки показывают, где находится повар. Каждый раз, когда карточка уходит из первой колонки, повар покидает рабочее место у тостера. Из 28 шагов 14 проходят не у тостера.</p>
+<div class="legend"><span><i style="background:#1f9d63"></i>VA — создаёт ценность</span><span><i style="background:#3b6fd8"></i>SVA — нужно, но не добавляет ценности</span><span><i style="background:#e0702a"></i>NVA — потери</span></div>
+<div class="lanes" id="lanes">
+<div class="lh" style="grid-column:1">Время</div><div class="lh" style="grid-column:2">У тостера</div><div class="lh" style="grid-column:3">В пути по кухне</div><div class="lh" style="grid-column:4">В других зонах</div><div class="lh" style="grid-column:5">Тостер</div>
+<div class="stg" style="grid-row:2"><span>Подготовка хлеба и посуды</span></div><div class="t num" style="grid-row:3">0:04<br><span>5 с</span></div><div class="st NVA" id="b0" style="grid-row:3;grid-column:3" data-tip="&lt;b&gt;1. Идёт за хлебом&lt;/b&gt;0:04–0:09 ролика · 5 с · NVA — потери&lt;br&gt;Заходит на кухню и идёт в угол у микроволновки, где лежит хлеб"><div class="h"><b>1</b>Идёт за хлебом</div><div class="meta"><span class="tag NVA">NVA</span> <span class="w">Перемещения</span><span class="loc">Хлеб</span></div><div class="dur"><i style="width:11%"></i></div></div><div class="t num" style="grid-row:4">0:09<br><span>2 с</span></div><div class="st SVA" id="b1" style="grid-row:4;grid-column:4" data-tip="&lt;b&gt;2. Берёт пакет с хлебом&lt;/b&gt;0:09–0:11 ролика · 2 с · SVA — нужно, но ценности не добавляет&lt;br&gt;Берёт пакет с нарезным хлебом со столешницы в углу"><div class="h"><b>2</b>Берёт пакет с хлебом</div><div class="meta"><span class="tag SVA">SVA</span> <span class="loc">Хлеб</span></div><div class="dur"><i style="width:4%"></i></div></div><div class="t num" style="grid-row:5">0:11<br><span>4 с</span></div><div class="st NVA" id="b2" style="grid-row:5;grid-column:3" data-tip="&lt;b&gt;3. Несёт хлеб к тостеру&lt;/b&gt;0:11–0:15 ролика · 4 с · NVA — потери&lt;br&gt;По дороге развязывает пакет, кладёт его у тостера"><div class="h"><b>3</b>Несёт хлеб к тостеру</div><div class="meta"><span class="tag NVA">NVA</span> <span class="w">Перемещения</span><span class="loc">Тостер</span></div><div class="dur"><i style="width:9%"></i></div></div><div class="t num" style="grid-row:6">0:15<br><span>2 с</span></div><div class="st NVA" id="b3" style="grid-row:6;grid-column:3" data-tip="&lt;b&gt;4. Идёт к шкафу за тарелкой&lt;/b&gt;0:15–0:17 ролика · 2 с · NVA — потери&lt;br&gt;Хлеб оставлен у тостера, тарелки нет — снова уходит в угол"><div class="h"><b>4</b>Идёт к шкафу за тарелкой</div><div class="meta"><span class="tag NVA">NVA</span> <span class="w">Перемещения</span><span class="loc">Шкаф с посудой</span></div><div class="dur"><i style="width:4%"></i></div></div><div class="t num" style="grid-row:7">0:17<br><span>4 с</span></div><div class="st SVA" id="b4" style="grid-row:7;grid-column:4" data-tip="&lt;b&gt;5. Достаёт тарелку из шкафа&lt;/b&gt;0:17–0:21 ролика · 4 с · SVA — нужно, но ценности не добавляет&lt;br&gt;Открывает верхний шкаф, берёт оранжевую тарелку"><div class="h"><b>5</b>Достаёт тарелку из шкафа</div><div class="meta"><span class="tag SVA">SVA</span> <span class="loc">Шкаф с посудой</span></div><div class="dur"><i style="width:9%"></i></div></div><div class="t num" style="grid-row:8">0:21<br><span>2 с</span></div><div class="st NVA" id="b5" style="grid-row:8;grid-column:3" data-tip="&lt;b&gt;6. Несёт тарелку к тостеру&lt;/b&gt;0:21–0:23 ролика · 2 с · NVA — потери&lt;br&gt;Возвращается и ставит тарелку рядом с тостером"><div class="h"><b>6</b>Несёт тарелку к тостеру</div><div class="meta"><span class="tag NVA">NVA</span> <span class="w">Перемещения</span><span class="loc">Тостер</span></div><div class="dur"><i style="width:4%"></i></div></div><div class="t num" style="grid-row:9">0:23<br><span>8 с</span></div><div class="st SVA" id="b6" style="grid-row:9;grid-column:2" data-tip="&lt;b&gt;7. Выкладывает 4 ломтика на тарелку&lt;/b&gt;0:23–0:31 ролика · 8 с · SVA — нужно, но ценности не добавляет&lt;br&gt;Достаёт хлеб из пакета, кладёт на тарелку, завязывает пакет. Жене нужен 1 тост — 3 ломтика лишние"><div class="h"><b>7</b>Выкладывает 4 ломтика на тарелку</div><div class="meta"><span class="tag SVA">SVA</span> <span class="w">Перепроизводство</span><span class="loc">Тостер</span></div><div class="dur"><i style="width:17%"></i></div></div><div class="t num" style="grid-row:10">0:31<br><span>3 с</span></div><div class="st NVA" id="b7" style="grid-row:10;grid-column:3" data-tip="&lt;b&gt;8. Относит хлеб на место&lt;/b&gt;0:31–0:34 ролика · 3 с · NVA — потери&lt;br&gt;Уносит пакет обратно в угол и возвращается к тостеру"><div class="h"><b>8</b>Относит хлеб на место</div><div class="meta"><span class="tag NVA">NVA</span> <span class="w">Перемещения</span><span class="loc">Хлеб</span></div><div class="dur"><i style="width:7%"></i></div></div><div class="stg" style="grid-row:11"><span>Загрузка тостера</span></div><div class="t num" style="grid-row:12">0:34<br><span>4 с</span></div><div class="st NVA" id="b8" style="grid-row:12;grid-column:2" data-tip="&lt;b&gt;9. Снова берёт ломтики — с тарелки&lt;/b&gt;0:34–0:38 ролика · 4 с · NVA — потери&lt;br&gt;Повторная перекладка: хлеб положили на тарелку, а теперь берут обратно"><div class="h"><b>9</b>Снова берёт ломтики — с тарелки</div><div class="meta"><span class="tag NVA">NVA</span> <span class="w">Лишние движения</span><span class="w">Избыточная обработка</span><span class="loc">Тостер</span></div><div class="dur"><i style="width:9%"></i></div></div><div class="t num" style="grid-row:13">0:38<br><span>4 с</span></div><div class="st SVA" id="b9" style="grid-row:13;grid-column:2" data-tip="&lt;b&gt;10. Вставляет 4 ломтика в тостер&lt;/b&gt;0:38–0:42 ролика · 4 с · SVA — нужно, но ценности не добавляет&lt;br&gt;Тостер на 4 отделения, заполнен полностью"><div class="h"><b>10</b>Вставляет 4 ломтика в тостер</div><div class="meta"><span class="tag SVA">SVA</span> <span class="w">Перепроизводство</span><span class="loc">Тостер</span></div><div class="dur"><i style="width:9%"></i></div></div><div class="t num" style="grid-row:14">0:42<br><span>1 с</span></div><div class="st SVA" id="b10" style="grid-row:14;grid-column:2" data-tip="&lt;b&gt;11. Опускает два рычага&lt;/b&gt;0:42–0:43 ролика · 1 с · SVA — нужно, но ценности не добавляет&lt;br&gt;Запуск тостера: щелчки на 0:42,6 и 0:43,4"><div class="h"><b>11</b>Опускает два рычага</div><div class="meta"><span class="tag SVA">SVA</span> <span class="loc">Тостер</span></div><div class="dur"><i style="width:2%"></i></div></div><div class="stg" style="grid-row:15"><span>Обжаривание — повар ждёт и собирает остальное</span></div><div class="t num" style="grid-row:16">0:43<br><span>4 с</span></div><div class="st NVA" id="b11" style="grid-row:16;grid-column:2" data-tip="&lt;b&gt;12. Поправляет тарелку&lt;/b&gt;0:43–0:47 ролика · 4 с · NVA — потери&lt;br&gt;Двигает пустую тарелку по столешнице"><div class="h"><b>12</b>Поправляет тарелку</div><div class="meta"><span class="tag NVA">NVA</span> <span class="w">Лишние движения</span><span class="loc">Тостер</span></div><div class="dur"><i style="width:9%"></i></div></div><div class="t num" style="grid-row:17">0:47<br><span>3 с</span></div><div class="st SVA" id="b12" style="grid-row:17;grid-column:4" data-tip="&lt;b&gt;13. Достаёт нож из ящика&lt;/b&gt;0:47–0:50 ролика · 3 с · SVA — нужно, но ценности не добавляет&lt;br&gt;Открывает ящик, берёт нож, кладёт у тарелки"><div class="h"><b>13</b>Достаёт нож из ящика</div><div class="meta"><span class="tag SVA">SVA</span> <span class="loc">Ящик с ножами</span></div><div class="dur"><i style="width:7%"></i></div></div><div class="t num" style="grid-row:18">0:50<br><span>17 с</span></div><div class="st NVA" id="b13" style="grid-row:18;grid-column:2" data-tip="&lt;b&gt;14. Ждёт у тостера&lt;/b&gt;0:50–1:07 ролика · 17 с · NVA — потери&lt;br&gt;Стоит, опершись на столешницу, потом скрестив руки"><div class="h"><b>14</b>Ждёт у тостера</div><div class="meta"><span class="tag NVA">NVA</span> <span class="w">Ожидание</span><span class="w">Недоиспользование потенциала</span><span class="loc">Тостер</span></div><div class="dur"><i style="width:37%"></i></div></div><div class="t num" style="grid-row:19">1:07<br><span>2 с</span></div><div class="st NVA" id="b14" style="grid-row:19;grid-column:3" data-tip="&lt;b&gt;15. Идёт к холодильнику&lt;/b&gt;1:07–1:09 ролика · 2 с · NVA — потери&lt;br&gt;Вспомнил про масло только во время обжарки"><div class="h"><b>15</b>Идёт к холодильнику</div><div class="meta"><span class="tag NVA">NVA</span> <span class="w">Перемещения</span><span class="loc">Холодильник</span></div><div class="dur"><i style="width:4%"></i></div></div><div class="t num" style="grid-row:20">1:09<br><span>15 с</span></div><div class="st NVA" id="b15" style="grid-row:20;grid-column:4" data-tip="&lt;b&gt;16. Ищет масло в холодильнике&lt;/b&gt;1:09–1:24 ролика · 15 с · NVA — потери&lt;br&gt;Открывает дверцу, наклоняется, перебирает полки"><div class="h"><b>16</b>Ищет масло в холодильнике</div><div class="meta"><span class="tag NVA">NVA</span> <span class="w">Поиск</span><span class="loc">Холодильник</span></div><div class="dur"><i style="width:33%"></i></div></div><div class="t num" style="grid-row:21">1:24<br><span>1 с</span></div><div class="st SVA" id="b16" style="grid-row:21;grid-column:4" data-tip="&lt;b&gt;17. Берёт маслёнку&lt;/b&gt;1:24–1:25 ролика · 1 с · SVA — нужно, но ценности не добавляет&lt;br&gt;Берёт маслёнку и закрывает холодильник"><div class="h"><b>17</b>Берёт маслёнку</div><div class="meta"><span class="tag SVA">SVA</span> <span class="loc">Холодильник</span></div><div class="dur"><i style="width:2%"></i></div></div><div class="t num" style="grid-row:22">1:25<br><span>3 с</span></div><div class="st NVA" id="b17" style="grid-row:22;grid-column:3" data-tip="&lt;b&gt;18. Несёт масло к тостеру&lt;/b&gt;1:25–1:28 ролика · 3 с · NVA — потери&lt;br&gt;Ставит маслёнку рядом с тарелкой"><div class="h"><b>18</b>Несёт масло к тостеру</div><div class="meta"><span class="tag NVA">NVA</span> <span class="w">Перемещения</span><span class="loc">Тостер</span></div><div class="dur"><i style="width:7%"></i></div></div><div class="t num" style="grid-row:23">1:28<br><span>44 с</span></div><div class="st NVA" id="b18" style="grid-row:23;grid-column:2" data-tip="&lt;b&gt;19. Ждёт у тостера&lt;/b&gt;1:28–2:12 ролика · 44 с · NVA — потери&lt;br&gt;На 1:38 наклоняется и заглядывает в тостер"><div class="h"><b>19</b>Ждёт у тостера</div><div class="meta"><span class="tag NVA">NVA</span> <span class="w">Ожидание</span><span class="w">Недоиспользование потенциала</span><span class="loc">Тостер</span></div><div class="dur"><i style="width:96%"></i></div></div><div class="t num" style="grid-row:24">2:12<br><span>5 с</span></div><div class="st NVA" id="b19" style="grid-row:24;grid-column:2" data-tip="&lt;b&gt;20. Переставляет тарелку и маслёнку&lt;/b&gt;2:12–2:17 ролика · 5 с · NVA — потери&lt;br&gt;Двигает посуду, хотя место от этого не меняется"><div class="h"><b>20</b>Переставляет тарелку и маслёнку</div><div class="meta"><span class="tag NVA">NVA</span> <span class="w">Лишние движения</span><span class="loc">Тостер</span></div><div class="dur"><i style="width:11%"></i></div></div><div class="t num" style="grid-row:25">2:17<br><span>46 с</span></div><div class="st NVA" id="b20" style="grid-row:25;grid-column:2" data-tip="&lt;b&gt;21. Ждёт у тостера&lt;/b&gt;2:17–3:03 ролика · 46 с · NVA — потери&lt;br&gt;На 2:22 и 3:00 снова заглядывает в тостер"><div class="h"><b>21</b>Ждёт у тостера</div><div class="meta"><span class="tag NVA">NVA</span> <span class="w">Ожидание</span><span class="w">Недоиспользование потенциала</span><span class="loc">Тостер</span></div><div class="dur"><i style="width:100%"></i></div></div><div class="stg" style="grid-row:26"><span>Намазывание маслом</span></div><div class="t num" style="grid-row:27">3:03<br><span>4 с</span></div><div class="st SVA" id="b21" style="grid-row:27;grid-column:2" data-tip="&lt;b&gt;22. Перекладывает тосты на тарелку&lt;/b&gt;3:03–3:07 ролика · 4 с · SVA — нужно, но ценности не добавляет&lt;br&gt;Тосты выскочили — щелчок на 3:03,2"><div class="h"><b>22</b>Перекладывает тосты на тарелку</div><div class="meta"><span class="tag SVA">SVA</span> <span class="w">Перепроизводство</span><span class="loc">Тостер</span></div><div class="dur"><i style="width:9%"></i></div></div><div class="t num" style="grid-row:28">3:07<br><span>3 с</span></div><div class="st SVA" id="b22" style="grid-row:28;grid-column:2" data-tip="&lt;b&gt;23. Раскладывает тосты&lt;/b&gt;3:07–3:10 ролика · 3 с · SVA — нужно, но ценности не добавляет&lt;br&gt;Раскладывает 4 тоста на тарелке"><div class="h"><b>23</b>Раскладывает тосты</div><div class="meta"><span class="tag SVA">SVA</span> <span class="w">Перепроизводство</span><span class="loc">Тостер</span></div><div class="dur"><i style="width:7%"></i></div></div><div class="t num" style="grid-row:29">3:10<br><span>42 с</span></div><div class="st VA" id="b23" style="grid-row:29;grid-column:2" data-tip="&lt;b&gt;24. Нарезает масло и раскладывает на тосты&lt;/b&gt;3:10–3:52 ролика · 42 с · VA — создаёт ценность&lt;br&gt;Масло холодное и твёрдое: его не намазывают, а режут кусочками и раскладывают. Четыре тоста не помещаются на тарелке — часть лежит на столешнице"><div class="h"><b>24</b>Нарезает масло и раскладывает на тосты</div><div class="meta"><span class="tag VA">VA</span> <span class="w">Избыточная обработка</span><span class="w">Перепроизводство</span><span class="loc">Тостер</span></div><div class="dur"><i style="width:91%"></i></div></div><div class="t num" style="grid-row:30">3:52<br><span>8 с</span></div><div class="st SVA" id="b24" style="grid-row:30;grid-column:2" data-tip="&lt;b&gt;25. Складывает тосты стопкой&lt;/b&gt;3:52–4:00 ролика · 8 с · SVA — нужно, но ценности не добавляет&lt;br&gt;Складывает 4 тоста и прижимает рукой"><div class="h"><b>25</b>Складывает тосты стопкой</div><div class="meta"><span class="tag SVA">SVA</span> <span class="w">Перепроизводство</span><span class="loc">Тостер</span></div><div class="dur"><i style="width:17%"></i></div></div><div class="stg" style="grid-row:31"><span>Подача</span></div><div class="t num" style="grid-row:32">4:00<br><span>2 с</span></div><div class="st SVA" id="b25" style="grid-row:32;grid-column:2" data-tip="&lt;b&gt;26. Кладёт нож, берёт тарелку&lt;/b&gt;4:00–4:02 ролика · 2 с · SVA — нужно, но ценности не добавляет"><div class="h"><b>26</b>Кладёт нож, берёт тарелку</div><div class="meta"><span class="tag SVA">SVA</span> <span class="loc">Тостер</span></div><div class="dur"><i style="width:4%"></i></div></div><div class="t num" style="grid-row:33">4:02<br><span>5 с</span></div><div class="st SVA" id="b26" style="grid-row:33;grid-column:4" data-tip="&lt;b&gt;27. Несёт тосты из кухни — жене&lt;/b&gt;4:02–4:07 ролика · 5 с · SVA — нужно, но ценности не добавляет&lt;br&gt;Уносит тарелку с тостами в комнату"><div class="h"><b>27</b>Несёт тосты из кухни — жене</div><div class="meta"><span class="tag SVA">SVA</span> <span class="loc">Комната (жена)</span></div><div class="dur"><i style="width:11%"></i></div></div><div class="t num" style="grid-row:34">4:07<br><span>5 с</span></div><div class="st NVA" id="b27" style="grid-row:34;grid-column:3" data-tip="&lt;b&gt;28. Возвращается с тарелкой&lt;/b&gt;4:07–4:12 ролика · 5 с · NVA — потери&lt;br&gt;Приносит тарелку обратно на кухню — на ней остались тосты"><div class="h"><b>28</b>Возвращается с тарелкой</div><div class="meta"><span class="tag NVA">NVA</span> <span class="w">Перемещения</span><span class="w">Перепроизводство</span><span class="loc">Тостер</span></div><div class="dur"><i style="width:11%"></i></div></div><div class="toaster" style="grid-row:15/26;grid-column:5" data-tip="<b>Тостер</b>0:43–3:03 · 140 с · VA"><b>Тостер обжаривает</b><span>140 с · VA</span><div class="dec">Тосты готовы?<small>повар 3 раза заглядывает: 1:38, 2:22, 3:00</small></div><span class="pop">щелчок 3:03 → тосты на тарелку</span></div>
+<svg class="links" id="lk"></svg>
+</div>
+<p class="note">Полоска внизу карточки — длительность шага (полная ширина = 46 с, самый длинный отрезок ожидания). Наведите курсор на карточку, чтобы увидеть описание.</p>
+</section>
+<section class="sheet">
+<h2>Целевая последовательность — 8 рабочих шагов вместо 28</h2>
+<ol class="tgt"><li><span class="tag SVA">SVA</span> <b>Берёт хлеб — он рядом с тостером</b> <span class="num sub">0:00–0:02 · 2 с</span></li><li><span class="tag SVA">SVA</span> <b>Достаёт 1 ломтик и сразу вставляет в тостер</b> <span class="num sub">0:02–0:05 · 3 с</span></li><li><span class="tag SVA">SVA</span> <b>Опускает рычаг</b> <span class="num sub">0:05–0:06 · 1 с</span></li><li><span class="tag SVA">SVA</span> <b>Закрывает пакет с хлебом</b> <span class="num sub">0:06–0:07 · 1 с</span></li><li><span class="tag SVA">SVA</span> <b>Берёт чистые тарелку и нож из посудомойки</b> <span class="num sub">0:07–0:12 · 5 с</span></li><li><span class="tag FREE">свободен</span> <b>Свободен: тостер работает, повар может заняться другим</b> <span class="num sub">0:12–2:26 · 134 с</span></li><li><span class="tag SVA">SVA</span> <b>Кладёт тост на тарелку</b> <span class="num sub">2:26–2:28 · 2 с</span></li><li><span class="tag VA">VA</span> <b>Намазывает мягкое масло</b> <span class="num sub">2:28–2:32 · 4 с</span></li><li><span class="tag SVA">SVA</span> <b>Несёт тост жене</b> <span class="num sub">2:32–2:36 · 4 с</span></li></ol>
+<p class="note">Тостер переставлен к хлебу, поэтому до запуска — 6 с. Пока тостер работает (0:06–2:26), повар 6 с убирает хлеб и берёт тарелку и нож из посудомойки, а дальше свободен.</p>
+</section>
+</main>
+<div id="tip"></div>
+<script>
+(function(){const t=document.getElementById('tip');if(!t)return;
+document.addEventListener('mousemove',e=>{const el=e.target.closest('[data-tip]');
+if(!el){t.style.opacity=0;return}
+t.innerHTML=el.getAttribute('data-tip');t.style.opacity=1;
+const w=t.offsetWidth,h=t.offsetHeight;let x=e.clientX+14,y=e.clientY+14;
+if(x+w>innerWidth-8)x=e.clientX-w-14;if(y+h>innerHeight-8)y=e.clientY-h-14;
+t.style.left=x+'px';t.style.top=y+'px'});
+document.addEventListener('mouseleave',()=>t.style.opacity=0)})();
+
+function drawLinks(){const box=document.getElementById('lanes'),svg=document.getElementById('lk');if(!box)return;
+const br=box.getBoundingClientRect();let d='';const n=document.querySelectorAll('.st').length;
+for(let i=0;i<n-1;i++){const a=document.getElementById('b'+i).getBoundingClientRect(),b=document.getElementById('b'+(i+1)).getBoundingClientRect();
+const x1=a.left+a.width/2-br.left,y1=a.bottom-br.top,x2=b.left+b.width/2-br.left,y2=b.top-br.top,my=(y1+y2)/2;
+d+=`M${x1},${y1} C${x1},${my} ${x2},${my} ${x2},${y2-4} `;}
+svg.innerHTML=`<defs><marker id="m" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0L10,5L0,10z" fill="#9aa1ad"/></marker></defs><path d="${d}" fill="none" stroke="#9aa1ad" stroke-width="1.5"/>`;
+// стрелки-наконечники на каждом сегменте
+const segs=d.trim().split('M').filter(Boolean);svg.innerHTML+=segs.map(s=>`<path d="M${s}" fill="none" stroke="#9aa1ad" stroke-width="1.5" marker-end="url(#m)"/>`).join('');}
+addEventListener('load',drawLinks);addEventListener('resize',drawLinks);if(document.fonts)document.fonts.ready.then(drawLinks);
+</script>
+</body></html>
